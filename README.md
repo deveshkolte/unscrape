@@ -1,151 +1,118 @@
 <div align="center">
 
-# Unscrape SDK
+# Unscrape — Community Edition
 
-**Local-First TypeScript Scraping SDK, 50-Extractor Commercial Vault & Model Context Protocol (MCP) Server**
+**An open-core TypeScript scraping starter kit: a Playwright stealth browser, response interception, six working extractors, a CLI, and a local REST API.**
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Playwright](https://img.shields.io/badge/Playwright-Stealth_Engine-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev/)
-[![MCP](https://img.shields.io/badge/MCP-JSON--RPC_2.0_stdio-10b981?style=flat-square)](#3-model-context-protocol-mcp-server)
-[![Extractors](https://img.shields.io/badge/Commercial_Vault-50%2F50_Passing-brightgreen?style=flat-square)](#the-50-extractor-commercial-vault)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3176C6?logo=typescript&logoColor=white)](package.json)
+[![Playwright](https://img.shields.io/badge/engine-Playwright-2EAD33?logo=playwright&logoColor=white)](package.json)
+[![Extractors](https://img.shields.io/badge/free%20extractors-6%20of%2050-2ea44f)](#whats-in-the-free-edition)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 </div>
 
----
+> **Scope of this repository.** This is the **community slice** of Unscrape (v4.0.0). It contains the catalog of all 50 targets, 6 free extractor implementations, shared core utilities, sample outputs, and the product/audit pages. The remaining 44 extractors, the arbitrage engine, the price watchdog, and the MCP server live in the private Pro SDK, which is not in this repo.
 
-## Overview
+## What's in the free edition
 
-**Unscrape** is a local-first TypeScript data extraction SDK, multi-platform arbitrage engine, and **Model Context Protocol (MCP)** server engineered for reliability against modern JavaScript-heavy platforms.
+| Included | Details |
+| --- | --- |
+| **6 free extractors** (`src/parsers/`) | `blinkit` (quick commerce, with city pin-code spoofing), `coingecko`, `github-trending`, `hn-jobs`, `npm-registry`, `reddit-search`. Each returns schema-validated JSON (`src/core/validator.ts`). |
+| **Core utilities** (`src/core/`) | Playwright browser helper with response interception, response cache, Zod validators, CSV/JSON exporter, and Indian city geo presets. |
+| **Target catalog** (`src/catalog.ts`) | Metadata for all 50 targets with `FREE` / `PRO` tier flags. |
+| **CLI** (`src/index.ts`) | `list`, single-target extraction, and `serve`. |
+| **REST server** (`src/server.ts`) | `/api/targets`, `/api/scrape/<target>`, `/api/compare/<kind>` (returns a Pro upsell notice). |
+| **Samples & pages** | `samples/` JSON/CSV outputs, `site/index.html` landing page, and generated D2C audit pages under `site/audits/` and `public/audits/`. |
 
-Instead of relying on brittle CSS selectors that break on every UI deployment, Unscrape intercepts runtime **XHR/Fetch network responses (`page.on('response')`), Next.js hydration payloads (`#__NEXT_DATA__`), Redux preloaded states (`window.__PRELOADED_STATE__`), and `application/ld+json` schemas**, paired with hyperlocal dark-store GPS and pin-code spoofing across 7 Indian metropolitan regions.
+The other **44 targets** (Zepto, BigBasket, JioMart, Amazon.in, Flipkart, Myntra, Nykaa, 1mg, PharmEasy, MagicBricks, 99acres, Housing, NSE India, Screener, MoneyControl, IPO GMP, IndiaMART, TradeIndia, Naukri, Cars24, RedBus, and more) are catalogued here but return a `pro_locked` notice if invoked.
 
----
+## Quick start
 
-## System Architecture
-
-```text
-  [AI Agent (Claude Code / Cursor / OpenCode)]     [TypeScript SDK / CLI / Studio UI]
-                       │                                           │
-            JSON-RPC 2.0 (stdio)                           Direct Function Call
-                       ▼                                           ▼
-  ┌─────────────────────────────────────────────────────────────────────────────────┐
-  │                        Unscrape Core Runtime (src/index.ts)                     │
-  ├──────────────────────────┬───────────────────────────┬──────────────────────────┤
-  │  Hyperlocal Geo Spoofer  │  Multi-Platform Arbitrage │  Stateful Watchdog       │
-  │  (src/core/geo.ts)       │  (src/core/compare.ts)    │  (src/core/monitor.ts)   │
-  │  7 Metro GPS & Pin Codes │  Concurrent Price/ETA Diff│  Snapshot Diff + Webhooks│
-  └──────────────────────────┴─────────────┬─────────────┴──────────────────────────┘
-                                           │
-                                           ▼
-  ┌─────────────────────────────────────────────────────────────────────────────────┐
-  │                 StealthBrowser & Payload Interceptor (src/core/browser.ts)      │
-  │   • Network XHR / Fetch JSON Interception    • #__NEXT_DATA__ Hydration Parser  │
-  │   • window.__PRELOADED_STATE__ Extraction    • application/ld+json Structured   │
-  └─────────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Core Capabilities
-
-- **50 Live-Verified Commercial Extractors (`50/50 PASS`)**: Pre-built extractors across Quick-Commerce, E-Commerce, Equities/IPOs, Real Estate, Healthcare, B2B Wholesale, Travel, and Developer Platforms.
-- **Model Context Protocol (MCP) Server (`src/mcp.ts`)**: Standard JSON-RPC 2.0 `stdio` server exposing all extractors and cross-platform comparison engines as structured tools for AI coding agents.
-- **Hyperlocal Dark-Store Geolocation Spoofing (`src/core/geo.ts`)**: Built-in coordinate and pin-code presets for **Bengaluru (`560001`), Mumbai (`400001`), Delhi (`110001`), Hyderabad (`500001`), Pune (`411001`), Chennai (`600001`), and Kolkata (`700001`)**.
-- **Concurrent Multi-Platform Arbitrage (`src/core/compare.ts`)**: Compare real-time item prices, stock availability, and delivery ETAs simultaneously across **Blinkit, Zepto, BigBasket/JioMart, Amazon India, and Flipkart**.
-- **Stateful Price-Drop & Stock Watchdog (`src/core/monitor.ts`)**: Snapshot-diffing daemon dispatching instant alerts to **Telegram, Discord, Slack, or n8n Webhooks** on price drops or inventory restocks.
-
----
-
-## Quick Start
+Requires Node.js 22+.
 
 ```bash
 git clone https://github.com/deveshkolte/unscrape.git
 cd unscrape
 npm install
 npx playwright install chromium
-
-# Run live verification across all 50 commercial extractors
-npm run verify
 ```
 
-### 1. TypeScript SDK Usage
-
-```ts
-import {
-  compareCommerce,
-  scrapeBlinkit,
-  scrapeNse,
-  scrapeChittorgarhIpo,
-} from "unscrape-sdk";
-
-// Concurrent price & ETA arbitrage across quick-commerce platforms
-const arbitrage = await compareCommerce("amul butter", { city: "bengaluru" });
-console.log("Cheapest option:", arbitrage.cheapestOption);
-
-// Financial & market data extraction
-const niftyQuotes = await scrapeNse("NIFTY 50", 10);
-const liveIpos = await scrapeChittorgarhIpo({ limit: 10 });
-```
-
-### 2. CLI Usage
+### CLI
 
 ```bash
-# Run individual extractors with hyperlocal city pin-code spoofing
-npx tsx src/index.ts blinkit "amul butter" --city bengaluru --limit 10
-npx tsx src/index.ts zepto "amul butter" --city mumbai --format table
-npx tsx src/index.ts nseindia "NIFTY 50" --limit 10
+# List the catalog (6 FREE, 44 PRO)
+npx tsx src/index.ts list
 
-# Run multi-platform arbitrage comparisons
-npx tsx src/index.ts compare-commerce "amul butter" --city bengaluru
-npx tsx src/index.ts compare-realestate "bengaluru"
-npx tsx src/index.ts compare-finance "RELIANCE"
+# Run a free extractor
+npx tsx src/index.ts blinkit "amul butter"
+npx tsx src/index.ts github-trending typescript
+npx tsx src/index.ts hn-jobs "engineer"
+npx tsx src/index.ts npm-registry playwright
+npx tsx src/index.ts coingecko ethereum
+npx tsx src/index.ts reddit-search "local llms"
 
-# Start autonomous price-drop watchdog
-npx tsx src/index.ts watch --target blinkit --query "amul butter" --city bengaluru --once
-
-# Launch local REST API + Studio Web Playground (http://localhost:3000)
-npx tsx src/index.ts serve --port 3000
+# Start the local server on http://localhost:3000
+npm run serve
 ```
 
-### 3. Model Context Protocol (MCP) Server
+### REST server
 
-Add Unscrape to your Claude Desktop, Cursor, or OpenCode MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "unscrape": {
-      "command": "npx",
-      "args": ["tsx", "/path/to/unscrape/src/mcp.ts"]
-    }
-  }
-}
+```bash
+curl http://localhost:3000/api/targets
+curl "http://localhost:3000/api/scrape/npm-registry?q=playwright&limit=5"
 ```
 
-Exposed MCP tools:
-- `unscrape_list_targets` — Lists all verified extractors and schemas.
-- `unscrape_run` — Executes any target extractor with city pin-code spoofing.
-- `unscrape_compare_commerce` — Concurrent price/stock/ETA arbitrage across Blinkit, Zepto, BigBasket, Amazon, and Flipkart.
-- `unscrape_compare_finance` — Cross-verifies live equity metrics across NSE India, Screener.in, and MoneyControl.
-- `unscrape_compare_realestate` — Compares property listings across MagicBricks, 99acres, and Housing.com.
+`/api/scrape/<target>?q=<query>&city=<city>&limit=<n>` works for the six free targets. Any Pro target or `/api/compare/*` returns HTTP 402 with `{ "status": "pro_locked", ... }` explaining what is in the private SDK.
 
----
+### Programmatic use
 
-## The 50-Extractor Commercial Vault
+```typescript
+import { runCommunityExtractor } from "./src/index.js";
 
-| Category | Verified Extractors (`50/50 PASS`) |
-| :--- | :--- |
-| **Quick-Commerce & Grocery (5)** | `blinkit`, `zepto`, `bigbasket`, `jiomart`, `swiggy-instamart` |
-| **E-Commerce & Retail (9)** | `amazon-in`, `flipkart`, `myntra`, `nykaa`, `meesho`, `croma`, `reliancedigital`, `ajio`, `firstcry` |
-| **Finance, Equities & IPOs (7)** | `nseindia`, `screener`, `moneycontrol`, `groww-mf`, `chittorgarh-ipo`, `goodreturns-gold`, `coingecko` |
-| **Real Estate (3)** | `magicbricks`, `99acres`, `housing` |
-| **Healthcare & Pharma (3)** | `1mg`, `pharmeasy`, `apollo247` |
-| **B2B Wholesale (2)** | `indiamart`, `tradeindia` |
-| **Food, Auto, Events & Travel (9)** | `zomato`, `bookmyshow`, `cars24`, `spinny`, `bikewale`, `olx-in`, `ixigo`, `redbus`, `makemytrip-hotels` |
-| **Jobs, Startups & AI Ecosystems (12)** | `naukri`, `hn-jobs`, `remoteok`, `yc-companies`, `producthunt`, `reddit-search`, `github-trending`, `npm-registry`, `huggingface-models`, `arxiv-ai`, `pypi-packages`, `dockerhub-images` |
+const result = await runCommunityExtractor({
+  target: "blinkit",
+  query: "amul butter",
+  city: "bengaluru",
+  limit: 10,
+});
+```
 
----
+## How extraction works
+
+Unscrape does not rely only on brittle CSS selectors. Parsers combine Playwright-rendered pages with:
+
+- runtime XHR/fetch response interception,
+- Next.js `#__NEXT_DATA__` hydration payloads,
+- Redux preloaded state,
+- `application/ld+json` structured data,
+- and Zod validation of every emitted record.
+
+City presets include Bengaluru `560001`, Mumbai `400001`, Delhi `110001`, Hyderabad `500001`, Pune `411001`, Chennai `600001`, and Kolkata `700001` (used by city-aware parsers such as Blinkit).
+
+## Project layout
+
+```text
+src/
+  catalog.ts      50-target catalog with FREE/PRO tiers
+  index.ts        CLI + runCommunityExtractor()
+  server.ts       REST API + static landing page
+  core/           browser, cache, exporter, geo, validator
+  parsers/        6 free extractors
+samples/          sample JSON/CSV outputs
+site/, public/    landing page, audit pages, sample files
+```
+
+## Testing
+
+There is currently **no automated test suite in this repository** — the unit tests for the community build live in the private SDK. Verify your changes by running the CLI against the free targets, e.g. `npx tsx src/index.ts npm-registry playwright` (does not need Playwright), or `npx tsx src/index.ts list`.
+
+## Limitations and responsible use
+
+- **Not the full product.** MCP server, arbitrage comparisons, price watchdog, and 44 extractors are not in this repo.
+- **Scraping breaks.** Targets change markup and bot defenses; some extractors may fail from your network or location.
+- **Respect terms and law.** Automated access may violate a site's terms of service. Use responsibly and at your own risk; you are responsible for compliance and data-protection obligations.
+- **Personal research project**, provided as-is without support.
 
 ## License
 
-MIT License — Created by **[Devesh Kolte](https://github.com/deveshkolte)**.
+MIT. See [LICENSE](LICENSE). © 2026 Devesh Kolte.
